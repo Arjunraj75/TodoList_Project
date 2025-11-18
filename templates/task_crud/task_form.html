@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h3 class="mb-0 fw-light text-dark">{{ form_title }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Validation Error:</strong> Please correct the following issues.
+                        <ul>
+                            {% for field, error in errors.items %}
+                            <li>{{ field|title }}: {{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control {% if errors.title %}is-invalid{% endif %}" id="title" name="title" placeholder="Task Title" value="{{ task.title|default:'' }}" required>
+                        <label for="title">Title</label>
+                        {% if errors.title %}<div class="invalid-feedback">{{ errors.title }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <textarea class="form-control {% if errors.description %}is-invalid{% endif %}" id="description" name="description" placeholder="Description" style="height: 100px">{{ task.description|default:'' }}</textarea>
+                        <label for="description">Description</label>
+                        {% if errors.description %}<div class="invalid-feedback">{{ errors.description }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="date" class="form-control {% if errors.due_date %}is-invalid{% endif %}" id="due_date" name="due_date" value="{{ task.due_date|default:'' }}">
+                        <label for="due_date">Due Date</label>
+                        {% if errors.due_date %}<div class="invalid-feedback">{{ errors.due_date }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="status" class="form-label text-muted">Status</label>
+                        <select class="form-select {% if errors.status %}is-invalid{% endif %}" id="status" name="status">
+                            {% with current_status=task.status|default:'To Do' %}
+                            <option value="To Do" {% if current_status == 'To Do' %}selected{% endif %}>To Do</option>
+                            <option value="In Progress" {% if current_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Done" {% if current_status == 'Done' %}selected{% endif %}>Done</option>
+                            {% endwith %}
+                        </select>
+                        {% if errors.status %}<div class="invalid-feedback">{{ errors.status }}</div>{% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if task.id %}Update Task{% else %}Create Task{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

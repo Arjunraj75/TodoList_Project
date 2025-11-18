@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Error{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-danger text-center shadow-sm" role="alert">
+            <h4 class="alert-heading fw-bold">System Error</h4>
+            <p class="lead">{{ error_message|default:"An unexpected system error has occurred. Please check the logs for details." }}</p>
+            <hr>
+            <a href="{% url 'task_list' %}" class="btn btn-danger">Return to Task List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

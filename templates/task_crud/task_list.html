@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Task List{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5 fw-bold text-dark">My Tasks</h1>
+    <a href="{% url 'task_add' %}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg"></i> Add New Task
+    </a>
+</div>
+
+{% if tasks %}
+<div class="row g-3">
+    {% for task in tasks %}
+    <div class="col-12">
+        <div class="card shadow-sm border-0 task-card task-{{ task.status|lower|cut:' ' }}">
+            <div class="card-body d-flex flex-column flex-md-row align-items-md-center">
+                <div class="flex-grow-1">
+                    <h5 class="card-title mb-1 fw-bold text-truncate">{{ task.title }}</h5>
+                    <p class="card-text text-muted mb-2 mb-md-0">{{ task.description|default:"No description provided." }}</p>
+                </div>
+                
+                <div class="d-flex flex-column flex-md-row align-items-md-center text-md-end mt-2 mt-md-0">
+                    <div class="me-md-4 mb-2 mb-md-0">
+                        <span class="badge status-badge status-{{ task.status|lower|cut:' ' }} fw-normal">
+                            {{ task.status }}
+                        </span>
+                    </div>
+                    <div class="me-md-4 mb-2 mb-md-0 text-nowrap">
+                        <small class="text-secondary">Due: 
+                            {% if task.due_date %}
+                                {{ task.due_date }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'task_edit' task.id %}" class="btn btn-sm btn-outline-primary me-2">Edit</a>
+                        <form action="{% url 'task_delete' task.id %}" method="post" onsubmit="return confirm('Are you sure you want to delete this task?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-light text-center py-5 border" role="alert">
+    <h4 class="alert-heading text-muted">All clear!</h4>
+    <p class="text-secondary">You have no tasks in your list. Time to create a new one!</p>
+    <hr>
+    <a href="{% url 'task_add' %}" class="btn btn-success shadow-sm">Create Your First Task</a>
+</div>
+{% endif %}
+
+<style>
+    .task-card {
+        border-left: 5px solid #1a73e8; /* Default blue border */
+        transition: all 0.2s ease-in-out;
+    }
+    .task-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,.15) !important;
+        transform: translateY(-2px);
+    }
+    .task-done {
+        border-left-color: #0f9d58; /* Green for Done */
+        background-color: #e6f4ea; /* Light green background */
+    }
+    .task-in-progress {
+        border-left-color: #f4b400; /* Yellow for In Progress */
+    }
+    .task-to-do {
+        border-left-color: #db4437; /* Red for To Do */
+    }
+    .status-badge {
+        padding: 0.35em 0.65em;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+    }
+    .status-to-do {
+        background-color: #db4437;
+        color: white;
+    }
+    .status-in-progress {
+        background-color: #f4b400;
+        color: black;
+    }
+    .status-done {
+        background-color: #0f9d58;
+        color: white;
+    }
+</style>
+{% endblock %}
